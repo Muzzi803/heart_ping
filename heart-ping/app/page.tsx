@@ -1,19 +1,17 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 
 type PingState = "idle" | "sending" | "success" | "error";
 
-export default function HomePage() {
-  const searchParams = useSearchParams();
-  const accessKey = useMemo(() => searchParams.get("k") ?? "", [searchParams]);
+function HomePageContent() {
   const [state, setState] = useState<PingState>("idle");
   const [message, setMessage] = useState(
     "Kayla can tap the heart any time she wants Muzzi's attention."
   );
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
+  const [accessKey, setAccessKey] = useState("");
 
   useEffect(() => {
     if (!cooldownUntil) {
@@ -26,6 +24,11 @@ export default function HomePage() {
 
     return () => window.clearInterval(interval);
   }, [cooldownUntil]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setAccessKey(params.get("k") ?? "");
+  }, []);
 
   const cooldownSeconds =
     cooldownUntil && cooldownUntil > currentTime
@@ -128,5 +131,13 @@ export default function HomePage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={null}>
+      <HomePageContent />
+    </Suspense>
   );
 }
